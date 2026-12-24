@@ -121,16 +121,14 @@ flowchart TB
 
 ### 前置要求
 
-先试交互可直接使用[本地演示](#本地演示)。下表列出完整服务的依赖。
+先试交互可直接使用[本地演示](#本地演示)。完整服务按组件准备以下依赖。
 
-| 依赖 | 何时必须 | 版本 |
-|:---|:---|:---|
-| Node.js | 始终（前端） | 20+，配合 Corepack 或 pnpm 9.15.0 |
-| Python / uv | 始终（Agent 服务） | 3.11+；装了 uv 会自动准备解释器 |
-| Docker Desktop | 只有要真实数据库/团队账号时 | 4.20+，完整栈请分配 ≥8GB RAM |
-| Go | 只有要跑 API 网关时 | 1.27+ |
-| FFmpeg | 只有要下载/分析参考视频时 | 任意近期版本 |
-| LLM API Key | 可选 | OpenAI / Anthropic / DeepSeek 任一；**没有 Key 时脚本与提示词包仍能出结果**（走内置模板引擎，不消耗额度） |
+- **前端**　Node.js 20+，配合 Corepack 或 pnpm 9.15.0。
+- **Agent 服务**　Python 3.11+，也可以让 uv 自动准备解释器。
+- **API 网关**　Go 1.27+。
+- **数据库与团队账号**　Docker Desktop 4.20+，完整栈请分配至少 8GB 内存。
+- **参考视频**　下载或分析时需要近期版本的 FFmpeg。
+- **模型接口**　可选 OpenAI、Anthropic 或 DeepSeek。没有密钥时，内置模板引擎仍能输出脚本与提示词包。
 
 先体检，缺什么会逐条告诉你怎么补：
 
@@ -140,12 +138,10 @@ make doctor
 
 ### 四种启动方式
 
-| 路径 | 命令 | 需要 | 能用到什么程度 |
-|:---|:---|:---|:---|
-| **A 完整栈（全容器）** | `make docker-up`，入口 http://localhost:8080 | Docker ≥8GB | 全部功能：账号体系、持久化、热点抓取、向量检索、可观测面板 |
-| **A2 完整栈（本地热重载）** | `bash scripts/setup.sh` 后 `make dev-web / dev-api / dev-agent` | Docker + Go | 同上，但改代码即时生效；`setup.sh` 会起基础设施、装三端依赖并跑迁移 |
-| **B 轻量栈** | `make docker-min` → `docker compose -f docker-compose.min.yml run --rm migrate` → `make dev-api` / `dev-agent` / `dev-web` | Docker（只起 Postgres/Redis/MinIO） | 除热点趋势 RAG 外全部功能，省约 4GB 内存 |
-| **C 浏览器演示** | `make demo` | Node.js、Make、Bash 和 Corepack 或 pnpm 9.15.0 | 脚本 → 分镜 → 提示词包 → 导出全链路；数据存在你自己的浏览器 localStorage |
+- **浏览器演示**　运行 `make demo`，用前端依赖体验脚本、分镜、提示词包与导出。数据保存在浏览器本地。
+- **轻量栈**　先运行 `make docker-min` 和 `docker compose -f docker-compose.min.yml run --rm migrate`，再分别运行 `make dev-api`、`make dev-agent` 和 `make dev-web`。容器只启动 Postgres、Redis 和 MinIO，省约 4GB 内存，暂不支持热点趋势 RAG。
+- **完整栈**　给 Docker 分配至少 8GB 内存后运行 `make docker-up`，打开 [公共入口](http://localhost:8080)，使用团队账号、数据持久化、热点抓取、向量检索和可观测面板。
+- **完整栈与本地热重载**　准备 Docker、Go 和前端依赖。用 `bash scripts/setup.sh` 启动基础设施、安装三端依赖并执行迁移，然后分别运行 `make dev-web`、`make dev-api` 和 `make dev-agent`。
 
 <a name="1-克隆初始化"></a>
 
@@ -224,16 +220,15 @@ NEXT_PUBLIC_DEMO_MODE=true
 ### 5. 开始使用
 如果使用上面的四终端方式，直接打开前端 `http://localhost:3000`；如果使用 Docker Compose 启动 `web`、`api-gateway`、`agent` 和 `nginx`，统一通过 Nginx 公共入口 `http://localhost:8080` 访问。Compose 中的 Go API 和 Agent 只在容器网络内使用 `api-gateway:8080` 与 `agent:8000`，不会直接发布到宿主机。
 
-打开浏览器访问：
-| 服务 | 地址 | 默认账号 |
-|:---|:---|:---|
-| 🎨 **主应用（手动启动前端）** | http://localhost:3000 | 注册新账号 |
-| 🌐 **开发 Compose 公共入口（Nginx）** | http://localhost:8080 | 通过 Nginx 访问前端和 `/api/` |
-| 📊 **Grafana监控** | http://localhost:3001 | admin / mago_grafana |
-| 🔍 **Langfuse LLM观测** | 外部 Langfuse Cloud / 自行部署地址 | 需在 `.env` 配置后启用 |
-| 📦 **MinIO控制台** | http://localhost:9001 | mago / mago_secret123 |
-| 📈 **Prometheus** | http://localhost:9090 | - |
-| 📚 **Agent API文档（手动启动 Agent 时）** | http://localhost:8000/docs | 仅开发调试；Compose 默认不对外暴露 Agent 端口 |
+开发环境的服务入口如下。
+
+- **主应用（手动启动前端）**　http://localhost:3000 · 注册新账号
+- **开发 Compose 公共入口（Nginx）**　http://localhost:8080 · 通过 Nginx 访问前端和 `/api/`
+- **Grafana 监控**　http://localhost:3001 · admin / mago_grafana
+- **Langfuse LLM 观测**　外部 Langfuse Cloud / 自行部署地址 · 需在 `.env` 配置后启用
+- **MinIO 控制台**　http://localhost:9001 · mago / mago_secret123
+- **Prometheus**　http://localhost:9090
+- **Agent API 文档（手动启动 Agent 时）**　http://localhost:8000/docs · 仅开发调试；Compose 默认不对外暴露 Agent 端口
 
 ---
 
@@ -289,11 +284,11 @@ Mago-AIGC-Platform/
 
 ## 工作流模式
 
-| 模式 | 适用场景 | 耗时 | 人工介入 |
-|:---|:---|:---|:---|
-| 快速模式(quick) | 快速出Demo/草稿 | ~3分钟 | 无，自动选最优方案 |
-| 精细模式(detailed) | 专业生产 | ~10分钟+ | 创意/简报/脚本/分镜4个人工确认点，可修改调整 |
-| 完整流程(full) | 从热点到提示词端到端 | ~5分钟/快速 ~15分钟/精细 | 可选角色风格定制 |
+以下时间为原文档估算，实际耗时取决于模型和人工复核。
+
+- **快速模式（quick）**　约 3 分钟，自动选择方案，适合初稿。
+- **精细模式（detailed）**　约 10 分钟或更长，可在创意、简报、脚本和分镜四处确认与修改。
+- **完整流程（full）**　从热点到提示词，可自定义角色风格。快速约 5 分钟，精细约 15 分钟。
 
 ---
 
@@ -389,13 +384,11 @@ Agent 接口使用 `graph.astream(stream_mode=["updates","custom"])` 驱动工�
 
 ## 代码统计
 
-| 语言 | 文件数 | 代码量 |
-|:---|:---|:---|
-| TypeScript/TSX（前端 + 共享类型） | 46 | ~6,500 行 |
-| Go（API 网关） | 59 | ~5,200 行 |
-| Python（Agent 服务 src） | 87 | ~10,000 行 |
-| SQL 迁移（6 组 up/down） | 12 | ~720 行 |
-| 预置知识库 | 7 个 JSON | 钩子/情绪曲线/节奏/结构/风格/平台规范模板 |
+- **TypeScript/TSX（前端 + 共享类型）**　46 个文件 · 约 6,500 行
+- **Go（API 网关）**　59 个文件 · 约 5,200 行
+- **Python（Agent 服务 src）**　87 个文件 · 约 10,000 行
+- **SQL 迁移（6 组 up/down）**　12 个文件 · 约 720 行
+- **预置知识库**　7 个 JSON · 钩子/情绪曲线/节奏/结构/风格/平台规范模板
 
 > 统计口径：`find` + `wc -l`，不含 `node_modules`、`.venv`、文档与配置。测试代码另计（Agent `tests/` + 前端 `__tests__/`）。
 
@@ -426,4 +419,4 @@ Agent 接口使用 `graph.astream(stream_mode=["updates","custom"])` 驱动工�
 
 ---
 
-[王泽栋的作品集](https://github.com/cangyuyi)　·　[返回顶部](#project)　·　[持续集成](https://github.com/cangyuyi/Mago-AIGC-Platform/actions/workflows/ci.yml)　·　[依赖检查](https://github.com/cangyuyi/Mago-AIGC-Platform/actions/workflows/security.yml)
+[作品集](https://github.com/cangyuyi) · [返回顶部](#project) · [CI](https://github.com/cangyuyi/Mago-AIGC-Platform/actions/workflows/ci.yml) · [依赖检查](https://github.com/cangyuyi/Mago-AIGC-Platform/actions/workflows/security.yml)
