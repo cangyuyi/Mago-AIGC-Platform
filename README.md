@@ -1,26 +1,32 @@
-# 🧙 Mago Agent 创意平台
+<h1><a name="project"></a><img src="./docs/assets/project-cover.svg" width="100%" alt="Mago 创意工作台 · 短视频脚本、分镜与提示词"></h1>
 
-[![CI](https://github.com/cangyuyi/Mago-AIGC-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/cangyuyi/Mago-AIGC-Platform/actions/workflows/ci.yml)
-[![Security](https://github.com/cangyuyi/Mago-AIGC-Platform/actions/workflows/security.yml/badge.svg)](https://github.com/cangyuyi/Mago-AIGC-Platform/actions/workflows/security.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
-[![Node 20+](https://img.shields.io/badge/node-20%2B-brightgreen.svg)](https://nodejs.org/)
-[![Go 1.27+](https://img.shields.io/badge/go-1.27%2B-00ADD8.svg)](https://go.dev/)
+**同一支口红，换个位置看，颜色差多少？** 这份 30 秒测评稿把室内光和窗边自然光分成两个镜头。创作者先确认简报和口播，再导出逐镜头提示词，拍摄者可以按时间码核对光源和动作。
 
-从一个选题开始，选择创意方向，审阅脚本与分镜，最后导出可编辑的提示词包。视频生成在下游平台完成。
-
-**用一个例子看交付物**　输入「口红测评，第一视角，30 秒」。如果只改开头，可以先在脚本里改第一个节拍，再对照分镜检查镜头运动，无需先生成整段视频。[查看示例交付稿](docs/creator-example.md) · [本地演示](#本地演示) · [完整部署](#-快速开始)
+[手写分镜](docs/creator-example.md) · [本地演示](#本地演示) · [完整部署](#快速开始)
 
 ## 本地演示
 
-准备 Node.js 20+、Make、Bash，以及 Corepack 或 pnpm 9.15.0。在仓库根目录运行 `make demo`。首次启动需要联网安装前端依赖。已有服务占用 3000 端口时可改用 `PORT=3100 make demo`。
+准备 Node.js 20+、Make、Bash，以及 Corepack 或 pnpm 9.15.0。首次启动需要联网安装前端依赖。在仓库根目录运行以下命令。
 
-打开终端提示的登录页，选择「演示登录」，创建项目并输入选题。选定方向后，遇到简报和脚本确认卡时先核对内容，点击「确认并继续」。在分镜页生成提示词包，导出 Markdown 或 CSV。演示使用浏览器样例与本地存储，无需模型密钥、数据库和 Python。按 Ctrl+C 停止。真实服务端的逐步确认流程请按下方完整部署说明运行。
+```bash
+make demo
+```
+
+1. **输入选题**　打开终端提示的登录页，选择「演示登录」，新建项目，输入「口红测评，第一视角，30 秒」。
+2. **核对脚本**　选定方向后，在简报和脚本确认卡上检查拍摄条件与口播，点击「确认并继续」。
+3. **交接分镜**　在分镜页生成提示词包，导出 Markdown 或 CSV。拍摄与视频生成在下游完成。
+
+演示使用浏览器样例和本地存储，无需模型密钥、数据库或 Python。端口冲突时可用 `PORT=3100 make demo`，按 Ctrl+C 停止。真实服务端流程见[完整部署](#快速开始)。
+
+更多内容　[平台实拍](#产品实拍) · [架构](#架构一览)
 
 **部署提示**　需要保存待复核任务时，建议使用 PostgreSQL。可选的 Redis 检查点仍有依赖告警，详见[依赖说明](docs/dependencies.md#复核任务的持久化)。
 
-## 🖼 产品实拍
+<a name="-产品实拍"></a>
+
+## 产品实拍
+
+以下截图来自 [Mago 线上平台](https://mago.fridai.top/)，展示创意交付后的制作环境。本仓库负责上游脚本、分镜和提示词，浏览器演示的界面与线上平台有区别。
 
 <table>
   <tr>
@@ -49,23 +55,24 @@
   </tr>
 </table>
 
-> 上图为 Mago 线上平台（https://mago.fridai.top/）的实际界面。本仓库的 Agent 工作台是它的**上游创意大脑**：负责在真正调用生图/生视频之前，把模糊想法变成结构化的脚本与提示词包。
+<a name="-核心价值"></a>
 
+## 核心价值
 
-## ✨ 核心价值
-
-**10分钟，从0想法到可直接生成的专业提示词包：**
+从创意方向到按镜头导出，工作台分为六个环节。
 
 1. **热点情报**：自动抓取抖音/小红书/B站/快手热点，发现爆款选题
-2. **灵感发散**：AI生成10个差异化创意方向，AI可行性评分
-3. **脚本创作**：8个Agent协作（创意总监→钩子专家→编剧→分镜师→评审→合规→节奏优化→裁判），自动生成专业短视频脚本
+2. **灵感发散**：AI 生成 10 个差异化创意方向，AI可行性评分
+3. **脚本创作**：8 个 Agent 协作（创意总监→钩子专家→编剧→分镜师→评审→合规→节奏优化→裁判），自动生成专业短视频脚本
 4. **角色&风格**：自定义角色人设+视觉风格，统一品牌调性
-5. **提示词引擎**：自动生成12个主流AIGC模型的专业提示词（Midjourney/SDXL/DALL-E 3/Sora/Runway/Pika/可灵/即梦/Vidu/CogVideoX/海螺/通义万相）
+5. **提示词引擎**：为 12 个 AIGC 模型生成提示词（Midjourney/SDXL/DALL-E 3/Sora/Runway/Pika/可灵/即梦/Vidu/CogVideoX/海螺/通义万相）
 6. **提示词包导出**：每个镜头的正向/负向提示词 + 可直接照抄的参数（宽高比、时长、seed、`--ar`/`--no` 语法），支持按镜头复制或整包导出 Markdown / CSV / JSON / 纯文本，粘贴到对应平台即可生成
 
 ---
 
-## 🏗 架构一览
+<a name="-架构一览"></a>
+
+## 架构一览
 
 ```mermaid
 flowchart TB
@@ -93,11 +100,13 @@ flowchart TB
 
 ---
 
-## 🛠 技术栈
+<a name="-技术栈"></a>
+
+## 技术栈
 
 | 层 | 选型 |
 |:---|:---|
-| **前端** | Next.js 15.5.24 (App Router) + React 18 + TypeScript + TailwindCSS + shadcn/ui + React Flow + framer-motion + TanStack Query |
+| **前端** | Next.js 15.5.28 (App Router) + React 18 + TypeScript + TailwindCSS + shadcn/ui + React Flow + framer-motion + TanStack Query |
 | **API网关** | Go 1.27 + Gin + GORM + JWT |
 | **Agent服务** | Python 3.11 + FastAPI + LangGraph + LiteLLM（支持200+LLM） |
 | **数据层** | PostgreSQL 16 + Redis 7 + Milvus向量库 + MinIO对象存储 |
@@ -106,7 +115,9 @@ flowchart TB
 
 ---
 
-## 🚀 快速开始
+<a name="-快速开始"></a>
+
+## 快速开始
 
 ### 前置要求
 
@@ -117,7 +128,7 @@ flowchart TB
 | Node.js | 始终（前端） | 20+，配合 Corepack 或 pnpm 9.15.0 |
 | Python / uv | 始终（Agent 服务） | 3.11+；装了 uv 会自动准备解释器 |
 | Docker Desktop | 只有要真实数据库/团队账号时 | 4.20+，完整栈请分配 ≥8GB RAM |
-| Go | 只有要跑 API 网关时 | 1.22+ |
+| Go | 只有要跑 API 网关时 | 1.27+ |
 | FFmpeg | 只有要下载/分析参考视频时 | 任意近期版本 |
 | LLM API Key | 可选 | OpenAI / Anthropic / DeepSeek 任一；**没有 Key 时脚本与提示词包仍能出结果**（走内置模板引擎，不消耗额度） |
 
@@ -136,7 +147,9 @@ make doctor
 | **B 轻量栈** | `make docker-min` → `docker compose -f docker-compose.min.yml run --rm migrate` → `make dev-api` / `dev-agent` / `dev-web` | Docker（只起 Postgres/Redis/MinIO） | 除热点趋势 RAG 外全部功能，省约 4GB 内存 |
 | **C 浏览器演示** | `make demo` | Node.js、Make、Bash 和 Corepack 或 pnpm 9.15.0 | 脚本 → 分镜 → 提示词包 → 导出全链路；数据存在你自己的浏览器 localStorage |
 
-### 1. 克隆&初始化
+<a name="1-克隆初始化"></a>
+
+### 1. 克隆与初始化
 ```bash
 cd /path/to/Mago-AIGC-Platform
 
@@ -224,7 +237,9 @@ NEXT_PUBLIC_DEMO_MODE=true
 
 ---
 
-## 📁 项目结构
+<a name="-项目结构"></a>
+
+## 项目结构
 
 ```
 Mago-AIGC-Platform/
@@ -270,7 +285,9 @@ Mago-AIGC-Platform/
 
 ---
 
-## 🎯 工作流模式
+<a name="-工作流模式"></a>
+
+## 工作流模式
 
 | 模式 | 适用场景 | 耗时 | 人工介入 |
 |:---|:---|:---|:---|
@@ -280,7 +297,9 @@ Mago-AIGC-Platform/
 
 ---
 
-## 🧠 Agent架构
+<a name="-agent架构"></a>
+
+## Agent架构
 
 采用LangGraph状态机编排，共21个节点（含4个 `interrupt()` 人工确认门）：
 
@@ -321,7 +340,9 @@ Agent 接口使用 `graph.astream(stream_mode=["updates","custom"])` 驱动工�
 
 ---
 
-## 🔍 可观测性
+<a name="-可观测性"></a>
+
+## 可观测性
 
 接入完整企业级可观测体系：
 - **LLM调用追踪**：Langfuse查看每次LLM调用的输入/输出/token/成本/延迟
@@ -333,7 +354,9 @@ Agent 接口使用 `graph.astream(stream_mode=["updates","custom"])` 驱动工�
 
 ---
 
-## 🔒 安全措施
+<a name="-安全措施"></a>
+
+## 安全措施
 
 - JWT认证 + 权限校验
 - 分层限流（防暴力破解/防刷）
@@ -345,7 +368,9 @@ Agent 接口使用 `graph.astream(stream_mode=["updates","custom"])` 驱动工�
 
 ---
 
-## 📚 文档
+<a name="-文档"></a>
+
+## 文档
 
 - [贡献指南](CONTRIBUTING.md) - 环境、make 目标、代码规范、如何加模型/加 Agent
 - [更新日志](CHANGELOG.md) - 每个版本改了什么
@@ -360,7 +385,9 @@ Agent 接口使用 `graph.astream(stream_mode=["updates","custom"])` 驱动工�
 
 ---
 
-## 📊 代码统计
+<a name="-代码统计"></a>
+
+## 代码统计
 
 | 语言 | 文件数 | 代码量 |
 |:---|:---|:---|
@@ -374,7 +401,9 @@ Agent 接口使用 `graph.astream(stream_mode=["updates","custom"])` 驱动工�
 
 ---
 
-## 🎬 下一步
+<a name="-下一步"></a>
+
+## 下一步
 
 1. 配置好API Key，启动服务
 2. 注册账号，创建第一个项目
@@ -394,3 +423,7 @@ Agent 接口使用 `graph.astream(stream_mode=["updates","custom"])` 驱动工�
 
 > 若你计划把本项目用于你自己的商业产品，只需保留版权声明与许可证全文即可，
 > 并使用你自己的产品名称与标识。
+
+---
+
+[王泽栋的作品集](https://github.com/cangyuyi)　·　[返回顶部](#project)　·　[持续集成](https://github.com/cangyuyi/Mago-AIGC-Platform/actions/workflows/ci.yml)　·　[依赖检查](https://github.com/cangyuyi/Mago-AIGC-Platform/actions/workflows/security.yml)
