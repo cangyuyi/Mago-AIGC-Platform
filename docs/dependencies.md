@@ -1,5 +1,11 @@
 # Mago Agent Platform - Dependencies
 
+## 复核任务的持久化
+
+默认镜像不安装检查点扩展。开发环境可以在内存中暂停任务，进程退出后无法恢复。跨进程恢复请在构建时安装 `checkpoint-postgres` 并设置 `CHECKPOINTER_URL`，单机也可选 `checkpoint-sqlite` 配合 `AGENT_CHECKPOINT_PATH`。
+
+当前锁文件中，只有可选的 `checkpoint-redis` 通过 `langgraph-checkpoint-redis` 引入了有安全告警的 `orjson 3.13.0`。在上游解决并完成复核前，请勿启用这个扩展。使用 Redis 作为缓存或任务队列无需安装它。默认 CI 的 Python 审计覆盖基础依赖与 dev 扩展，部署其他扩展前需要另行核对依赖。
+
 ## 03-ScriptStudio 新增依赖
 
 ### Python (services/agent)
@@ -68,7 +74,7 @@
 ## 01-ProjectBootstrap 原有依赖
 
 ### Backend
-- Go 1.22+ / Python 3.11+ / Node.js 20+ / pnpm 9+
+- Go 1.27+ / Python 3.11+ / Node.js 20+ / pnpm 9+
 
 ### Go Packages
 - gin-gonic/gin (HTTP框架)

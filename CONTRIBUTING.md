@@ -10,7 +10,7 @@
 | Python | 3.11+ 或 [uv](https://docs.astral.sh/uv/) | 有 uv 时它会自动准备解释器 |
 | Git | 任意 | — |
 
-可选：Go 1.22（只跑 API 网关需要）、Docker（只跑完整栈需要）、FFmpeg（只跑视频下载需要）。
+可选：Go 1.27（只跑 API 网关需要）、Docker（只跑完整栈需要）、FFmpeg（只跑视频下载需要）。
 
 装好后先体检：
 

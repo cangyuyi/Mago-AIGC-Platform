@@ -80,7 +80,7 @@ Mago-AIGC-Platform/
 - **Markdown**: react-markdown + remark-gfm
 
 ### 后端 - API网关
-- **语言**: Go 1.22
+- **语言**: Go 1.27
 - **框架**: Gin
 - **ORM**: GORM
 - **迁移**: pressly/goose

@@ -5,7 +5,7 @@
 ### 前置要求
 - Docker Desktop 4.20+ (生产叠加配置需要 Docker Compose v2.24+，用于清空开发端口映射)
 - Node.js 20+（通过 Corepack 使用项目固定的 pnpm 9.15.0）
-- Go 1.22+
+- Go 1.27+
 - Python 3.11+ + FFmpeg（原生启动 Agent 时需要）
 - uv 包管理器
 

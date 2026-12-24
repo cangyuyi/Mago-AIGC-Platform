@@ -6,7 +6,7 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Node 20+](https://img.shields.io/badge/node-20%2B-brightgreen.svg)](https://nodejs.org/)
-[![Go 1.22+](https://img.shields.io/badge/go-1.22%2B-00ADD8.svg)](https://go.dev/)
+[![Go 1.27+](https://img.shields.io/badge/go-1.27%2B-00ADD8.svg)](https://go.dev/)
 
 从一个选题开始，选择创意方向，审阅脚本与分镜，最后导出可编辑的提示词包。视频生成在下游平台完成。
 
@@ -16,7 +16,9 @@
 
 准备 Node.js 20+、Make、Bash，以及 Corepack 或 pnpm 9.15.0。在仓库根目录运行 `make demo`。首次启动需要联网安装前端依赖。已有服务占用 3000 端口时可改用 `PORT=3100 make demo`。
 
-打开终端提示的登录页，选择「演示登录」，创建项目并输入选题。选定方向后，在分镜页生成提示词包，导出 Markdown 或 CSV。演示使用浏览器样例与本地存储，无需模型密钥、数据库和 Python。按 Ctrl+C 停止。真实服务端的逐步确认流程请按下方完整部署说明运行。
+打开终端提示的登录页，选择「演示登录」，创建项目并输入选题。选定方向后，遇到简报和脚本确认卡时先核对内容，点击「确认并继续」。在分镜页生成提示词包，导出 Markdown 或 CSV。演示使用浏览器样例与本地存储，无需模型密钥、数据库和 Python。按 Ctrl+C 停止。真实服务端的逐步确认流程请按下方完整部署说明运行。
+
+**部署提示**　需要保存待复核任务时，建议使用 PostgreSQL。可选的 Redis 检查点仍有依赖告警，详见[依赖说明](docs/dependencies.md#复核任务的持久化)。
 
 ## 🖼 产品实拍
 
@@ -96,7 +98,7 @@ flowchart TB
 | 层 | 选型 |
 |:---|:---|
 | **前端** | Next.js 15.5.24 (App Router) + React 18 + TypeScript + TailwindCSS + shadcn/ui + React Flow + framer-motion + TanStack Query |
-| **API网关** | Go 1.22 + Gin + GORM + JWT |
+| **API网关** | Go 1.27 + Gin + GORM + JWT |
 | **Agent服务** | Python 3.11 + FastAPI + LangGraph + LiteLLM（支持200+LLM） |
 | **数据层** | PostgreSQL 16 + Redis 7 + Milvus向量库 + MinIO对象存储 |
 | **可观测** | OpenTelemetry + Langfuse(LLM可观测) + Grafana + Prometheus + Loki + Tempo |
