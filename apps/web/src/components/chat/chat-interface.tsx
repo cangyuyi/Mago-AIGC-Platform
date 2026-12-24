@@ -86,7 +86,7 @@ interface ChatInterfaceProps {
   projectId?: string;
   initialMessage?: string;
   onIdeaSelect?: (idea: CreativeIdea) => void;
-  onScriptGenerated?: (script: AgentScript) => void;
+  onScriptGenerated?: (script: AgentScript, needsReview: boolean) => void;
   onStoryboardGenerated?: (storyboard: AgentStoryboard) => void;
   /** Fired after a generation is durably stored, so sibling panels can refresh. */
   onSaved?: (generation: SavedGeneration) => void;
@@ -191,6 +191,7 @@ export function ChatInterface({
       const decoder = new TextDecoder();
       const parser = new SSEParser();
       let accumulatedContent = "";
+      let needsReview = false;
       let ideas: CreativeIdea[] = [];
       let script: AgentScript | null = null;
       let storyboard: AgentStoryboard | null = null;
@@ -224,6 +225,7 @@ export function ChatInterface({
           // so the next turn resumes the checkpoint instead of starting over.
           const state = (data as { state?: DoneState })?.state;
           if (state?.hitl_required && state.hitl_node) {
+            needsReview = true;
             setPendingGate({
               gate: state.hitl_node,
               prompt: state.hitl_prompt || "需要你的确认后继续",
@@ -246,7 +248,7 @@ export function ChatInterface({
       setMessages((prev) => prev.filter((m) => m.id !== thinkingId));
       setCurrentStep("");
 
-      if (script && onScriptGenerated) onScriptGenerated(script);
+      if (script && onScriptGenerated) onScriptGenerated(script, needsReview);
       if (storyboard && onStoryboardGenerated) onStoryboardGenerated(storyboard);
 
       // A generation that only lives in React state disappears on refresh, so
@@ -399,7 +401,7 @@ export function ChatInterface({
 
       <div className="border-t border-black/[0.05] bg-white px-5 pb-4 pt-4 sm:px-7">
         {pendingGate && (
-          <div className="mb-3 mx-auto max-w-4xl rounded-[14px] border border-[#ff9f0a]/30 bg-[#fff8ec] px-4 py-3">
+          <div data-review-gate={pendingGate.gate} className="mb-3 mx-auto max-w-4xl rounded-[14px] border border-[#ff9f0a]/30 bg-[#fff8ec] px-4 py-3">
             <div className="mb-2 flex items-center gap-2 text-[13px] font-medium text-[#8a5a00]">
               <CheckCircle className="h-4 w-4 text-[#ff9f0a]" />
               <span>{gateLabel(pendingGate.gate)}</span>

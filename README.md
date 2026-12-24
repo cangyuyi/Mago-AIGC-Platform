@@ -8,12 +8,15 @@
 [![Node 20+](https://img.shields.io/badge/node-20%2B-brightgreen.svg)](https://nodejs.org/)
 [![Go 1.22+](https://img.shields.io/badge/go-1.22%2B-00ADD8.svg)](https://go.dev/)
 
-> 已有Mago生图/生视频聚合平台的**上游AI创意大脑** — 模糊想法输入 → 专业提示词包输出，一键生成爆款视频。
-> 长耗时的视频分析和热点抓取由 Redis/ARQ 队列交给独立 `agent-worker` 执行。
+从一个选题开始，选择创意方向，审阅脚本与分镜，最后导出可编辑的提示词包。视频生成在下游平台完成。
 
----
+**用一个例子看交付物**　输入「口红测评，第一视角，30 秒」。如果只改开头，可以先在脚本里改第一个节拍，再对照分镜检查镜头运动，无需先生成整段视频。[查看示例交付稿](docs/creator-example.md) · [本地演示](#本地演示) · [完整部署](#-快速开始)
 
----
+## 本地演示
+
+准备 Node.js 20+、Make、Bash，以及 Corepack 或 pnpm 9.15.0。在仓库根目录运行 `make demo`。首次启动需要联网安装前端依赖。已有服务占用 3000 端口时可改用 `PORT=3100 make demo`。
+
+打开终端提示的登录页，选择「演示登录」，创建项目并输入选题。选定方向后，在分镜页生成提示词包，导出 Markdown 或 CSV。演示使用浏览器样例与本地存储，无需模型密钥、数据库和 Python。按 Ctrl+C 停止。真实服务端的逐步确认流程请按下方完整部署说明运行。
 
 ## 🖼 产品实拍
 
@@ -105,11 +108,11 @@ flowchart TB
 
 ### 前置要求
 
-**只想先看一眼能干什么**：只需要 Node.js 20+ 和 Python（或 [uv](https://docs.astral.sh/uv/)）——见下面「路径 C」。
+先试交互可直接使用[本地演示](#本地演示)。下表列出完整服务的依赖。
 
 | 依赖 | 何时必须 | 版本 |
 |:---|:---|:---|
-| Node.js | 始终（前端） | 20+，自带 Corepack，固定 pnpm 9.15.0 |
+| Node.js | 始终（前端） | 20+，配合 Corepack 或 pnpm 9.15.0 |
 | Python / uv | 始终（Agent 服务） | 3.11+；装了 uv 会自动准备解释器 |
 | Docker Desktop | 只有要真实数据库/团队账号时 | 4.20+，完整栈请分配 ≥8GB RAM |
 | Go | 只有要跑 API 网关时 | 1.22+ |
@@ -129,7 +132,7 @@ make doctor
 | **A 完整栈（全容器）** | `make docker-up`，入口 http://localhost:8080 | Docker ≥8GB | 全部功能：账号体系、持久化、热点抓取、向量检索、可观测面板 |
 | **A2 完整栈（本地热重载）** | `bash scripts/setup.sh` 后 `make dev-web / dev-api / dev-agent` | Docker + Go | 同上，但改代码即时生效；`setup.sh` 会起基础设施、装三端依赖并跑迁移 |
 | **B 轻量栈** | `make docker-min` → `docker compose -f docker-compose.min.yml run --rm migrate` → `make dev-api` / `dev-agent` / `dev-web` | Docker（只起 Postgres/Redis/MinIO） | 除热点趋势 RAG 外全部功能，省约 4GB 内存 |
-| **C 零依赖演示** | `make demo` | 只有 Node + Python | 脚本 → 分镜 → 提示词包 → 导出全链路；数据存在你自己的浏览器 localStorage |
+| **C 浏览器演示** | `make demo` | Node.js、Make、Bash 和 Corepack 或 pnpm 9.15.0 | 脚本 → 分镜 → 提示词包 → 导出全链路；数据存在你自己的浏览器 localStorage |
 
 ### 1. 克隆&初始化
 ```bash
@@ -195,7 +198,7 @@ NEXT_PUBLIC_DEMO_MODE=true
 
 演示模式使用浏览器本地数据，覆盖登录、Dashboard、项目、选题、热点、爆款拆解、角色、知识库、提示词和 Agent 流式创作流程；不会伪装真实生产数据。接入完整后端时请改回 `false`，真实 API 错误会直接显示在页面上。
 
-`make demo` 走的是这条路径，但**同时把 Python Agent 也起起来**：脚本、分镜和提示词包由真实的服务端引擎生成（只是不需要数据库和 LLM Key），因此能拿到可以直接复制使用的产出物，而不只是一个界面。数据仍然只保存在浏览器本地。
+演示脚本只对当前前端进程启用演示模式，不会修改已有的环境配置。切回完整服务时，请用独立浏览器会话或先退出演示账号。
 
 ### 安全与数据源说明
 
@@ -374,7 +377,7 @@ Agent 接口使用 `graph.astream(stream_mode=["updates","custom"])` 驱动工�
 1. 配置好API Key，启动服务
 2. 注册账号，创建第一个项目
 3. 输入："帮我做一个美妆新品带货的短视频创意"
-4. 选择快速模式，3分钟后拿到完整脚本+分镜+12个模型的提示词包
+4. 查看脚本与分镜，选定目标模型后导出提示词包
 5. 复制提示词包到对应模型平台生成视频 🚀（**自动推送到 Mago 平台的链路尚未实现**，见 [开源发布清单](docs/opensource-release.md)）
 
 ---

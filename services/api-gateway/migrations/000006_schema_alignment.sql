@@ -17,6 +17,7 @@ ALTER TABLE model_configs
 -- PostgreSQL does not allow a subquery directly in ALTER COLUMN ... USING.
 -- Put the JSONB set-returning expansion in a temporary migration helper
 -- function so rollback works on PostgreSQL 16 as well as on fresh schemas.
+-- +goose StatementBegin
 CREATE FUNCTION _mago_000006_jsonb_array_to_text_array(payload JSONB)
 RETURNS TEXT[]
 LANGUAGE SQL
@@ -29,6 +30,7 @@ AS $$
         ORDER BY ordinal
     );
 $$;
+-- +goose StatementEnd
 
 ALTER TABLE prompt_packages
     ALTER COLUMN selected_models DROP DEFAULT,

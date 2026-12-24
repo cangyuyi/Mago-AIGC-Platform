@@ -43,7 +43,11 @@ export default function StudioPage() {
         <div className={cn("h-full", activeTab === "ideate" ? "block" : "hidden")}>
           <ChatInterface
             projectId={projectId}
-            onScriptGenerated={(script) => { setScriptData(script); setActiveTab("script"); }}
+            onScriptGenerated={(script, needsReview) => {
+              setScriptData(script);
+              // 详细模式的确认按钮位于对话区，等待用户确认时保留当前视图。
+              if (!needsReview) setActiveTab("script");
+            }}
             onStoryboardGenerated={(sb) => { setStoryboardData(sb); setActiveTab("storyboard"); }}
             onSaved={() => setSavedCount((n) => n + 1)}
             mode="detailed"

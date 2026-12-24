@@ -49,7 +49,7 @@ doctor: ## Check local toolchain and service ports, report what is missing
 smoke: ## End-to-end smoke test against a running Agent (no DB, no LLM key needed)
 	@python3 scripts/smoke_journey.py --agent $${AGENT_URL:-http://localhost:8000} $${SMOKE_WEB:+--web $$SMOKE_WEB}
 
-demo: ## Start Agent + Web with no Docker/DB (browser-only persistence)
+demo: ## Start the browser demo with the pinned frontend dependencies
 	@bash scripts/demo.sh
 
 # ===== Development =====

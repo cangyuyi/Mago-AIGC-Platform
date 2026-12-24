@@ -81,7 +81,7 @@ function chromeExecutable() {
 
 async function shot(page, name) {
   const file = `${outDir}/${name}.png`;
-  await page.screenshot({ path: file, fullPage: false }).catch(() => {});
+  await page.screenshot({ path: file, fullPage: false, caret: "initial" }).catch(() => {});
   // Screenshots are not always viewable headless/CI, so keep the text too.
   await page
     .locator("body")
@@ -196,7 +196,7 @@ async function main() {
     await page.goto(`${base}/studio/${projectId}`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30000 }).catch(() => {});
     const studioTitle = "脚本创作中心";
-    const onStudio = await vis(page.getByText(studioTitle, { exact: false })).isVisible().catch(() => false);
+    const onStudio = await vis(page.getByText(studioTitle, { exact: false })).waitFor({state: "visible", timeout: 30000}).then(() => true).catch(() => false);
     check(onStudio, "工作台页面渲染成功（未被登录页挡住）", `当前地址 ${page.url()}；页面上找不到「${studioTitle}」`);
     await shot(page, "01-studio");
 
@@ -210,7 +210,7 @@ async function main() {
     await vis(page.getByRole("button", { name: "发送消息" })).click();
 
     const ideaButton = vis(page.getByRole("button", { name: /用这个写脚本/ }));
-    const directScript = vis(page.getByText("完整脚本", { exact: false }));
+    const directScript = page.locator('button:enabled').filter({ hasText: /^脚本$/ }).first();
     const ideaOrScript = await Promise.race([
       ideaButton.waitFor({ state: "visible", timeout: 120000 }).then(() => "ideas"),
       directScript.waitFor({ state: "visible", timeout: 120000 }).then(() => "script"),
@@ -226,13 +226,19 @@ async function main() {
       await ideaButton.scrollIntoViewIfNeeded();
       await ideaButton.click();
     }
-    const gotScript = await vis(page.getByText("完整脚本", { exact: false }))
-      .waitFor({ state: "visible", timeout: 120000 }).then(() => true).catch(() => false);
-    check(gotScript, "脚本卡片已生成", "点「用这个写脚本」后没有出现脚本卡片");
-    // The streamed storyboard callback can select its tab after the script
-    // callback. Assert the script on its own tab so this check cannot pass on
-    // a transient render or read the hidden panel's surrounding page text.
-    await vis(page.getByRole("button", { name: "脚本", exact: true })).click();
+    const enabledTab = (name) => page.locator("button:enabled").filter({ hasText: new RegExp("^" + name + "$") }).first();
+    // 详细模式会停在简报与脚本确认处。用户消息中也有“完整脚本”，不能把它当成产物。
+    for (const [gate, tab] of [["brief_review", "脚本"], ["script_review", "分镜"]]) {
+      const confirm = page.locator('[data-review-gate="' + gate + '"]').getByRole("button", { name: "确认并继续" });
+      await confirm.or(enabledTab(tab)).first().waitFor({ state: "visible", timeout: 120000 });
+      if (await confirm.isVisible()) {
+        await shot(page, "review-" + gate);
+        await confirm.click();
+      }
+      await enabledTab(tab).waitFor({ state: "visible", timeout: 120000 });
+      check(await enabledTab(tab).isEnabled(), tab + "已生成且可以打开");
+    }
+    await enabledTab("脚本").click();
     bodyText = await page.locator("body").innerText();
     const beats = (bodyText.match(/(\d+)\s*个节拍/) || [])[1];
     check(!!beats && Number(beats) >= 2, `脚本有节拍分解（${beats || 0} 个节拍）`, "没读到节拍数");
@@ -290,13 +296,13 @@ async function main() {
     const exportCount = await exportButtons.count();
     check(exportCount >= 4, `导出入口齐全（${exportCount} 种格式）`, "导出按钮不足 4 个");
 
-    const downloads = [];
-    page.on("download", (d) => downloads.push(d));
+
     if (exportCount >= 4) {
       await exportButtons.first().scrollIntoViewIfNeeded();
-      await exportButtons.first().click().catch(() => {});
-      const file = await downloads[0]?.path().catch(() => null);
-      check(!!file, "Markdown 导出真的产生了文件", downloads.length ? "下载未落盘" : "没有触发下载事件");
+      const pendingDownload = page.waitForEvent("download", { timeout: 15000 });
+      await exportButtons.first().click();
+      const file = await (await pendingDownload).path();
+      check(!!file, "Markdown 导出真的产生了文件", "下载未落盘");
     }
 
     const layoutErrors = consoleErrors.filter((line) => !/favicon|Download the React DevTools|WebSocket|websocket/i.test(line));
