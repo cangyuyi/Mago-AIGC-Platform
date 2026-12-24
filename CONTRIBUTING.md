@@ -26,7 +26,7 @@ make setup-env     # 生成 .env（已存在则不动）
 
 ```bash
 make install          # 前端 + Go + Agent 三端依赖
-make demo             # 无 Docker：Agent(8000) + 前端(3000)，数据在浏览器本地
+make demo             # 只启动前端（默认 3000），使用浏览器样例数据，无需启动 Agent
 ```
 
 需要真实数据库和账号体系时：
