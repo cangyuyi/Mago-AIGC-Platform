@@ -390,7 +390,7 @@ jobs:
             "$GOOSE_IMAGE" -dir /migrations postgres "$DB_URL" up
       - name: Seed JSON arrays before downgrade
         run: |
-          docker run --rm --network host postgres:16-alpine \
+          docker run --rm -i --network host postgres:16-alpine \
             psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
           INSERT INTO projects (id, name, owner_id) VALUES
             ('00000000-0000-0000-0000-000000000601', 'migration rollback check', '00000000-0000-0000-0000-000000000001');
@@ -408,24 +408,28 @@ jobs:
           docker run --rm --network host --entrypoint goose \
             -v "$PWD/services/api-gateway/migrations:/migrations:ro" \
             "$GOOSE_IMAGE" -dir /migrations postgres "$DB_URL" down
-          rollback_check=$(docker run --rm --network host postgres:16-alpine \
-            psql "$DB_URL" -v ON_ERROR_STOP=1 -tA -c "
+          rollback_check=$(docker run --rm -i --network host postgres:16-alpine \
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -tA <<'SQL'
               SELECT
                 (SELECT selected_models = ARRAY['sora', 'kling']::text[] FROM prompt_packages WHERE id = '00000000-0000-0000-0000-000000000604')
                 AND
-                (SELECT aspect_ratios = ARRAY['1:1', '16:9']::text[] FROM model_configs WHERE model_id = 'migration-rollback-check');")
+                (SELECT aspect_ratios = ARRAY['1:1', '16:9']::text[] FROM model_configs WHERE model_id = 'migration-rollback-check');
+          SQL
+          )
           test "$rollback_check" = "t"
       - name: Re-apply alignment and roll back all migrations
         run: |
           docker run --rm --network host --entrypoint goose \
             -v "$PWD/services/api-gateway/migrations:/migrations:ro" \
             "$GOOSE_IMAGE" -dir /migrations postgres "$DB_URL" up
-          reapply_check=$(docker run --rm --network host postgres:16-alpine \
-            psql "$DB_URL" -v ON_ERROR_STOP=1 -tA -c "
+          reapply_check=$(docker run --rm -i --network host postgres:16-alpine \
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -tA <<'SQL'
               SELECT
                 (SELECT selected_models = '["sora", "kling"]'::jsonb FROM prompt_packages WHERE id = '00000000-0000-0000-0000-000000000604')
                 AND
-                (SELECT aspect_ratios = '["1:1", "16:9"]'::jsonb FROM model_configs WHERE model_id = 'migration-rollback-check');")
+                (SELECT aspect_ratios = '["1:1", "16:9"]'::jsonb FROM model_configs WHERE model_id = 'migration-rollback-check');
+          SQL
+          )
           test "$reapply_check" = "t"
           docker run --rm --network host --entrypoint goose \
             -v "$PWD/services/api-gateway/migrations:/migrations:ro" \
